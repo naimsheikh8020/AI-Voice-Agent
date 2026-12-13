@@ -10,13 +10,14 @@ import { AppError } from "../errors/AppError.js";
 export function sendResponse(res, status, data = null, err = null) {
   // Error path
   if (err) {
+    const errorDetails = err instanceof Error ? err.stack : String(err);
+    console.error("Request error:", errorDetails);
     if (err instanceof AppError) {
       return res.status(err.status).json({
         success: false,
         message: err.message,
       });
     }
-    console.error("Unhandled error:", err);
     return res.status(500).json({
       success: false,
       message: "Server error",
