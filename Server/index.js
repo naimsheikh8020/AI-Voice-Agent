@@ -1,28 +1,29 @@
+import "dotenv/config";
 import express from "express";
-import dotenv from "dotenv";
-import ConnectDB from "./config/ConnectDB.js";
+import cookieParser from "cookie-parser";
+import cors from "cors";
 
-dotenv.config();
-
+import connectDB from "./config/connectDB.js";
+import authRoutes from "./Routes/auth.route.js";
 const app = express();
-
-app.use(express.json());
-
-app.get("/", (req, res) => {
-  res.send("Hello World!");
-});
-
 const PORT = process.env.PORT || 3000;
+
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+  credentials: true,
+}));
+app.use(express.json());
+app.use(cookieParser());
+
+app.get("/", (_req, res) => res.send("Hello World!"));
+app.use("/api/auth", authRoutes);
 
 const startServer = async () => {
   try {
-    await ConnectDB();
-
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("Failed to start server:", error.message);
+    await connectDB();
+    app.listen(PORT, () => console.log(`Server on ${PORT}`));
+  } catch (err) {
+    console.error("Failed to start:", err.message);
     process.exit(1);
   }
 };
