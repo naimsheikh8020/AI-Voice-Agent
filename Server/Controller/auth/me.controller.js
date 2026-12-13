@@ -1,14 +1,8 @@
 import { getCurrentUser } from "../../services/auth/me.service.js";
-import { sendResponse } from "../../utils/response.util.js";
+import { AppError } from "../../errors/AppError.js";
 
 export async function me(req, res) {
-  try {
-    const user = await getCurrentUser(req.user._id);
-    if (!user) {
-      return sendResponse(res, 404, { message: "User not found" });
-    }
-    return sendResponse(res, 200, { user });
-  } catch (err) {
-    return sendResponse(res, 500, null, err);
-  }
+  const user = await getCurrentUser(req.user._id);
+  if (!user) throw new AppError("User not found", 404);
+  return res.status(200).json({ success: true, user });
 }

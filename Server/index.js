@@ -5,6 +5,7 @@ import cors from "cors";
 
 import connectDB from "./config/connectDB.js";
 import authRoutes from "./Routes/auth.route.js";
+import { AppError } from "./errors/AppError.js";
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -37,9 +38,18 @@ app.use((err, req, res, next) => {
   const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600
     ? err.status
     : 500;
+  let message;
+  if (err instanceof AppError) {
+    message = err.message;
+  } else if (process.env.NODE_ENV === "production") {
+    message = status < 500 ? "Invalid request" : "Server error";
+  } else {
+    message = err instanceof Error ? err.message : String(err);
+  }
+
   return res.status(status).json({
     success: false,
-    message: status < 500 ? "Invalid request" : "Server error",
+    message,
   });
 });
 
