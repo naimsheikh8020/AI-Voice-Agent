@@ -12,14 +12,16 @@ import { queryKeys } from "../../lib/queryKeys";
 
 export function useLogin(): UseMutationResult<AuthResponse, Error, LoginInput> {
   const setUser = useAuthStore((s) => s.setUser);
+  const setLoggingOut = useAuthStore((s) => s.setLoggingOut);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: authApi.login,
     onSuccess: (data) => {
+      setLoggingOut(false);
       setUser(data.user);
-      queryClient.setQueryData(queryKeys.auth.me, data);
+      queryClient.removeQueries({ queryKey: queryKeys.auth.me });
       navigate("/dashboard");
     },
   });

@@ -8,7 +8,7 @@ import {
   AuthLayout,
   AuthModeSwitch,
   GoogleLoginButton,
-} from "../component/Login";
+} from "../components/Login";
 import { useForgotPassword } from "../hooks/auth/useForgotPassword";
 import { useLogin } from "../hooks/auth/useLogin";
 import { useRegister } from "../hooks/auth/useRegister";

@@ -29,7 +29,7 @@ export function useRegister(): UseMutationResult<
       setLoggingOut(false);
       setUser(data.user);
 
-      queryClient.setQueryData(queryKeys.auth.me, data);
+      queryClient.removeQueries({ queryKey: queryKeys.auth.me });
 
       navigate("/dashboard", { replace: true });
     },

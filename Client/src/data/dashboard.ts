@@ -20,9 +20,9 @@ export const dashboardUser: DashboardUser = {
   enableVoice: true,
   enableNavigation: true,
   pages: [
-    { name: "Home", path: "/" },
-    { name: "About", path: "/about" },
-    { name: "Services", path: "/services" },
+    { name: "Home", path: "/", keywords: [] },
+    { name: "About", path: "/about", keywords: [] },
+    { name: "Services", path: "/services", keywords: [] },
   ],
 };
 

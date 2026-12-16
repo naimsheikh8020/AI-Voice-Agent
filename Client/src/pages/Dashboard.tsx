@@ -1,7 +1,7 @@
 
 import { useRef, useState } from "react";
 import type { MessageResponse } from "../types/auth";
-import type { SetupChecklistItem } from "../types/dashboard";
+import type { DashboardUser, SetupChecklistItem } from "../types/dashboard";
 
 import {
   AssistantCapabilities,
@@ -12,7 +12,7 @@ import {
   UsageSection,
   WelcomeSection,
   WorkspaceMetrics,
-} from "../component/Dashboard";
+} from "../components/Dashboard";
 
 import { useCurrentUser } from "../hooks/auth/useCurrentUser";
 
@@ -37,15 +37,20 @@ export default function Dashboard({ logout }: DashboardProps) {
     );
   }
 
-  const user = userData?.user;
+  const currentUser = userData?.user;
 
-  if (isError || !user) {
+  if (isError || !currentUser) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-400">
         Unable to load your dashboard. Please try again.
       </div>
     );
   }
+
+  const user: DashboardUser = {
+    ...currentUser,
+    pages: Array.isArray(currentUser.pages) ? currentUser.pages : [],
+  };
 
   const usagePercent =
     user.requestLimit > 0

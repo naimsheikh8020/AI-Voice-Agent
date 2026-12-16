@@ -1,3 +1,17 @@
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  plan: "free" | "pro";
+  isSetUpComplete: boolean;
+}
+
+export interface KnowledgePage {
+  name: string;
+  path: string;
+  keywords: string[];
+}
+
 export interface User {
   _id: string;
   name: string;
@@ -22,7 +36,7 @@ export interface User {
   proExpiresAt: string | null;
 
   isSetUpComplete: boolean;
-  pages: string[];
+  pages: KnowledgePage[];
 
   createdAt: string;
   updatedAt: string;
@@ -30,7 +44,7 @@ export interface User {
 
 export interface AuthResponse {
   success: boolean;
-  user: User;
+  user: AuthUser;
 }
 
 export interface MeResponse {
