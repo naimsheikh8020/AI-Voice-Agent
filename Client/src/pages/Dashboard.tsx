@@ -18,9 +18,10 @@ import { useCurrentUser } from "../hooks/auth/useCurrentUser";
 
 interface DashboardProps {
   logout: () => Promise<MessageResponse>;
+  pageTitle?: string;
 }
 
-export default function Dashboard({ logout }: DashboardProps) {
+export default function Dashboard({ logout, pageTitle }: DashboardProps) {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -101,37 +102,47 @@ export default function Dashboard({ logout }: DashboardProps) {
       onLogout={handleLogout}
       loggingOut={loggingOut}
     >
-      <WelcomeSection userName={user.name} />
+      {pageTitle ? (
+        <section>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            {pageTitle}
+          </h1>
+        </section>
+      ) : (
+        <>
+          <WelcomeSection userName={user.name} />
 
-      <AssistantStatus user={user} />
+          <AssistantStatus user={user} />
 
-      <WorkspaceMetrics
-        user={user}
-        remainingMessages={remainingMessages}
-      />
-
-      <section className="grid gap-5 xl:grid-cols-5">
-        <div className="xl:col-span-3">
-          <UsageSection
+          <WorkspaceMetrics
             user={user}
-            usagePercent={usagePercent}
             remainingMessages={remainingMessages}
           />
-        </div>
 
-        <div className="xl:col-span-2">
-          <SetupChecklist items={setupItems} />
-        </div>
-      </section>
+          <section className="grid gap-5 xl:grid-cols-5">
+            <div className="xl:col-span-3">
+              <UsageSection
+                user={user}
+                usagePercent={usagePercent}
+                remainingMessages={remainingMessages}
+              />
+            </div>
 
-      <section className="grid gap-5 md:grid-cols-2">
-        <AssistantCapabilities
-          enableVoice={user.enableVoice}
-          enableNavigation={user.enableNavigation}
-        />
+            <div className="xl:col-span-2">
+              <SetupChecklist items={setupItems} />
+            </div>
+          </section>
 
-        <KnowledgeBasePreview pages={user.pages} />
-      </section>
+          <section className="grid gap-5 md:grid-cols-2">
+            <AssistantCapabilities
+              enableVoice={user.enableVoice}
+              enableNavigation={user.enableNavigation}
+            />
+
+            <KnowledgeBasePreview pages={user.pages} />
+          </section>
+        </>
+      )}
     </DashboardLayout>
   );
 }

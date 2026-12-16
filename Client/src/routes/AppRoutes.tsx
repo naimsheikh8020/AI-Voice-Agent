@@ -12,9 +12,9 @@ import Login from "../pages/Login";
 
 export default function AppRoutes() {
   const location = useLocation();
-  const hideLayout = ["/login", "/privacy", "/terms", "/dashboard"].includes(
-    location.pathname
-  );
+  const hideLayout =
+    ["/login", "/privacy", "/terms"].includes(location.pathname) ||
+    location.pathname.startsWith("/dashboard");
   const { mutateAsync: logout } = useLogout();
 
   return (
@@ -28,6 +28,22 @@ export default function AppRoutes() {
         <Route path="/terms" element={<TermsOfService />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard logout={logout} />} />
+          <Route
+            path="/dashboard/assistant"
+            element={<Dashboard logout={logout} pageTitle="AI Assistant" />}
+          />
+          <Route
+            path="/dashboard/knowledge"
+            element={<Dashboard logout={logout} pageTitle="Knowledge Base" />}
+          />
+          <Route
+            path="/dashboard/analytics"
+            element={<Dashboard logout={logout} pageTitle="Analytics" />}
+          />
+          <Route
+            path="/dashboard/settings"
+            element={<Dashboard logout={logout} pageTitle="Settings" />}
+          />
         </Route>
       </Routes>
       {!hideLayout && <Footer />}
