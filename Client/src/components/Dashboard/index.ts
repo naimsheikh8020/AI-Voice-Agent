@@ -1,5 +1,6 @@
 export { default as AccountMenu } from "./AccountMenu";
 export { default as AssistantCapabilities } from "./AssistantCapabilities";
+export { default as AssistantSettings } from "./AssistantSettings";
 export { default as AssistantStatus } from "./AssistantStatus";
 export { default as DashboardHeader } from "./DashboardHeader";
 export { default as DashboardLayout } from "./DashboardLayout";

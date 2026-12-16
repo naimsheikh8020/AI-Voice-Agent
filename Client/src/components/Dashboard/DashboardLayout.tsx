@@ -6,6 +6,7 @@ import MobileNavigation from "./MobileNavigation";
 
 interface DashboardLayoutProps {
   user: DashboardUser;
+  pageTitle?: string;
   children: ReactNode;
   mobileNavigationOpen: boolean;
   onOpenNavigation: () => void;
@@ -16,6 +17,7 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({
   user,
+  pageTitle,
   children,
   mobileNavigationOpen,
   onOpenNavigation,
@@ -39,6 +41,7 @@ export default function DashboardLayout({
       <main className="min-h-screen lg:pl-[250px]">
         <DashboardHeader
           user={user}
+          pageTitle={pageTitle}
           onOpenNavigation={onOpenNavigation}
           onLogout={onLogout}
           loggingOut={loggingOut}

@@ -13,6 +13,8 @@ export async function saveAssistant(userId, input = {}) {
     businessDescription,
     tone,
     theme,
+    enableVoice,
+    enableNavigation,
     geminiApiKey,
     pages,
   } = input;
@@ -28,6 +30,12 @@ export async function saveAssistant(userId, input = {}) {
     if (!Array.isArray(pages)) throw new AppError("pages must be an array", 400);
     if (pages.length > 100) throw new AppError("Maximum 100 pages allowed", 400);
   }
+  if (enableVoice !== undefined && typeof enableVoice !== "boolean") {
+    throw new AppError("enableVoice must be a boolean", 400);
+  }
+  if (enableNavigation !== undefined && typeof enableNavigation !== "boolean") {
+    throw new AppError("enableNavigation must be a boolean", 400);
+  }
 
   const user = await User.findById(userId);
   if (!user) throw new AppError("User not found", 404);
@@ -39,6 +47,8 @@ export async function saveAssistant(userId, input = {}) {
   if (businessDescription !== undefined) user.businessDescription = businessDescription;
   if (tone                !== undefined) user.tone                = tone;
   if (theme               !== undefined) user.theme               = theme;
+  if (enableVoice         !== undefined) user.enableVoice         = enableVoice;
+  if (enableNavigation    !== undefined) user.enableNavigation    = enableNavigation;
   if (pages               !== undefined) user.pages               = pages;
 
   // ── Gemini API key (encrypted) ─────────────────────────────
@@ -52,7 +62,9 @@ export async function saveAssistant(userId, input = {}) {
     }
   }
 
-  user.isSetUpComplete = true;
+  // ── Setup is complete only when a Gemini key is stored ─────
+  user.isSetUpComplete = Boolean(user.geminiApiKeyEncrypted);
+
   await user.save();
 
   // ── Return sanitized user (never the encrypted key) ────────

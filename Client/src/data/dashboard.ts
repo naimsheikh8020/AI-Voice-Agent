@@ -28,7 +28,7 @@ export const dashboardUser: DashboardUser = {
 
 export const dashboardNavigation: DashboardNavigationItem[] = [
   { name: "Overview", icon: LayoutDashboard, path: "/dashboard", end: true },
-  { name: "AI Assistant", icon: Bot, path: "/dashboard/assistant" },
+  { name: "AI Assistant ", icon: Bot, path: "/dashboard/assistant" },
   { name: "Knowledge Base", icon: FileText, path: "/dashboard/knowledge" },
   {
     name: "Analytics",

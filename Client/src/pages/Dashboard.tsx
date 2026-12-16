@@ -5,6 +5,7 @@ import type { DashboardUser, SetupChecklistItem } from "../types/dashboard";
 
 import {
   AssistantCapabilities,
+  AssistantSettings,
   AssistantStatus,
   DashboardLayout,
   KnowledgeBasePreview,
@@ -96,13 +97,16 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
   return (
     <DashboardLayout
       user={user}
+      pageTitle={pageTitle}
       mobileNavigationOpen={mobileNavigationOpen}
       onOpenNavigation={() => setMobileNavigationOpen(true)}
       onCloseNavigation={() => setMobileNavigationOpen(false)}
       onLogout={handleLogout}
       loggingOut={loggingOut}
     >
-      {pageTitle ? (
+      {pageTitle === "AI Assistant" ? (
+        <AssistantSettings user={currentUser} />
+      ) : pageTitle ? (
         <section>
           <h1 className="text-2xl font-semibold tracking-tight text-white">
             {pageTitle}
