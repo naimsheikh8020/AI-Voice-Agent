@@ -1,0 +1,39 @@
+import {
+  Bot,
+  ChartNoAxesCombined,
+  FileText,
+  LayoutDashboard,
+  Settings,
+} from "lucide-react";
+import type { DashboardNavigationItem, DashboardUser } from "../types/dashboard";
+
+export const dashboardUser: DashboardUser = {
+  name: "Naim",
+  email: "naim@example.com",
+  assistantName: "Trivexa AI",
+  businessName: "Trivexa Labs",
+  totalMessages: 1248,
+  requestLimit: 2000,
+  plan: "Pro",
+  geminiStatus: "active",
+  isSetUpComplete: true,
+  enableVoice: true,
+  enableNavigation: true,
+  pages: [
+    { name: "Home", path: "/" },
+    { name: "About", path: "/about" },
+    { name: "Services", path: "/services" },
+  ],
+};
+
+export const dashboardNavigation: DashboardNavigationItem[] = [
+  { name: "Overview", icon: LayoutDashboard, path: "/dashboard", end: true },
+  { name: "AI Assistant", icon: Bot, path: "/dashboard/assistant" },
+  { name: "Knowledge Base", icon: FileText, path: "/dashboard/knowledge" },
+  {
+    name: "Analytics",
+    icon: ChartNoAxesCombined,
+    path: "/dashboard/analytics",
+  },
+  { name: "Settings", icon: Settings, path: "/dashboard/settings" },
+];

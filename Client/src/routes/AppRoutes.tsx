@@ -1,0 +1,36 @@
+import { Route, Routes, useLocation } from "react-router-dom";
+import LenisScroll from "../components/LenisScroll";
+import Navbar from "../components/Navbar";
+import HomePage from "../pages/HomePage";
+import PrivacyPolicy from "../pages/PrivacyPolicy";
+import TermsOfService from "../pages/TermsOfService";
+import ProtectedRoute from "../components/guards/ProtectedRoute";
+import Dashboard from "../page/Dashboard";
+import Footer from "../components/Footer";
+import { useLogout } from "../hooks/auth/useLogout";
+import Login from "../page/Login";
+
+export default function AppRoutes() {
+  const location = useLocation();
+  const hideLayout = ["/login", "/privacy", "/terms", "/dashboard"].includes(
+    location.pathname
+  );
+  const { mutateAsync: logout } = useLogout();
+
+  return (
+    <>
+      <LenisScroll />
+      {!hideLayout && <Navbar />}
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<Dashboard logout={logout} />} />
+        </Route>
+      </Routes>
+      {!hideLayout && <Footer />}
+    </>
+  );
+}

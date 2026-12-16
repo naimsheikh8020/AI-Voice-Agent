@@ -1,9 +1,14 @@
-import { createRoot } from 'react-dom/client'
-import App from './App.js'
-import { BrowserRouter } from 'react-router-dom'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
-createRoot(document.getElementById('root')!).render(
-    <BrowserRouter>
-        <App />
-    </BrowserRouter>,
-)
+import "./globals.css";
+import AppProviders from "./providers/AppProviders";
+import AppRoutes from "./routes/AppRoutes";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <AppProviders>
+      <AppRoutes />
+    </AppProviders>
+  </StrictMode>
+);
