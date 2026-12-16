@@ -1,1 +1,132 @@
-export { default } from "../page/Dashboard";
+
+import { useRef, useState } from "react";
+import type { MessageResponse } from "../types/auth";
+import type { SetupChecklistItem } from "../types/dashboard";
+
+import {
+  AssistantCapabilities,
+  AssistantStatus,
+  DashboardLayout,
+  KnowledgeBasePreview,
+  SetupChecklist,
+  UsageSection,
+  WelcomeSection,
+  WorkspaceMetrics,
+} from "../component/Dashboard";
+
+import { useCurrentUser } from "../hooks/auth/useCurrentUser";
+
+interface DashboardProps {
+  logout: () => Promise<MessageResponse>;
+}
+
+export default function Dashboard({ logout }: DashboardProps) {
+  const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const logoutInProgress = useRef(false);
+
+  const { data: userData, isLoading, isError } = useCurrentUser();
+
+  // Handle loading and error states before rendering the dashboard.
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-400">
+        Loading dashboard...
+      </div>
+    );
+  }
+
+  const user = userData?.user;
+
+  if (isError || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-400">
+        Unable to load your dashboard. Please try again.
+      </div>
+    );
+  }
+
+  const usagePercent =
+    user.requestLimit > 0
+      ? Math.min((user.totalMessages / user.requestLimit) * 100, 100)
+      : 0;
+
+  const remainingMessages = Math.max(
+    user.requestLimit - user.totalMessages,
+    0
+  );
+
+  const setupItems: SetupChecklistItem[] = [
+    {
+      label: "Business profile",
+      complete: Boolean(user.businessName),
+    },
+    {
+      label: "Knowledge pages",
+      complete: user.pages.length > 0,
+    },
+    {
+      label: "Assistant configuration",
+      complete: user.isSetUpComplete,
+    },
+  ];
+
+  const handleLogout = async () => {
+    if (logoutInProgress.current) return;
+
+    logoutInProgress.current = true;
+    setLoggingOut(true);
+
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+      logoutInProgress.current = false;
+      setLoggingOut(false);
+    }
+  };
+
+  return (
+    <DashboardLayout
+      user={user}
+      mobileNavigationOpen={mobileNavigationOpen}
+      onOpenNavigation={() => setMobileNavigationOpen(true)}
+      onCloseNavigation={() => setMobileNavigationOpen(false)}
+      onLogout={handleLogout}
+      loggingOut={loggingOut}
+    >
+      <WelcomeSection userName={user.name} />
+
+      <AssistantStatus user={user} />
+
+      <WorkspaceMetrics
+        user={user}
+        remainingMessages={remainingMessages}
+      />
+
+      <section className="grid gap-5 xl:grid-cols-5">
+        <div className="xl:col-span-3">
+          <UsageSection
+            user={user}
+            usagePercent={usagePercent}
+            remainingMessages={remainingMessages}
+          />
+        </div>
+
+        <div className="xl:col-span-2">
+          <SetupChecklist items={setupItems} />
+        </div>
+      </section>
+
+      <section className="grid gap-5 md:grid-cols-2">
+        <AssistantCapabilities
+          enableVoice={user.enableVoice}
+          enableNavigation={user.enableNavigation}
+        />
+
+        <KnowledgeBasePreview pages={user.pages} />
+      </section>
+    </DashboardLayout>
+  );
+}

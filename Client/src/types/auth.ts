@@ -1,9 +1,31 @@
 export interface User {
-  id: string;
+  _id: string;
   name: string;
   email: string;
+
+  assistantName: string;
+  businessName: string;
+  businessType: string;
+  businessDescription: string;
+
+  tone: string;
+  theme: string;
+
+  enableVoice: boolean;
+  enableNavigation: boolean;
+
+  geminiStatus: string;
+
+  totalMessages: number;
   plan: "free" | "pro";
+  requestLimit: number;
+  proExpiresAt: string | null;
+
   isSetUpComplete: boolean;
+  pages: string[];
+
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuthResponse {

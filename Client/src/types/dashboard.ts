@@ -1,19 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 
-export interface DashboardUser {
-  name: string;
-  email: string;
-  assistantName: string;
-  businessName: string;
-  totalMessages: number;
-  requestLimit: number;
-  plan: string;
-  geminiStatus: "active" | "inactive";
-  isSetUpComplete: boolean;
-  enableVoice: boolean;
-  enableNavigation: boolean;
-  pages: Array<{ name: string; path: string }>;
-}
+import type { User } from "./auth";
+
+export type DashboardUser = User;
 
 export interface DashboardNavigationItem {
   name: string;

@@ -5,10 +5,10 @@ import HomePage from "../pages/HomePage";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import TermsOfService from "../pages/TermsOfService";
 import ProtectedRoute from "../components/guards/ProtectedRoute";
-import Dashboard from "../page/Dashboard";
+import Dashboard from "../pages/Dashboard";
 import Footer from "../components/Footer";
 import { useLogout } from "../hooks/auth/useLogout";
-import Login from "../page/Login";
+import Login from "../pages/Login";
 
 export default function AppRoutes() {
   const location = useLocation();
