@@ -3,9 +3,13 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 
-import connectDB from "./config/connectDB.js";
+import connectDB from "./config/ConnectDB.js";
 import authRoutes from "./Routes/auth.route.js";
+import userRoutes from "./Routes/user.routes.js";
+
 import { AppError } from "./errors/AppError.js";
+
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -28,6 +32,7 @@ app.use(cookieParser());
 
 app.get("/", (_req, res) => res.send("Hello World!"));
 app.use("/api/auth", authRoutes);
+app.use("/api/user", userRoutes);
 
 app.use((err, req, res, next) => {
   const errorDetails = err instanceof Error ? err.stack : String(err);

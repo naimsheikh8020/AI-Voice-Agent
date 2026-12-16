@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import User from "../../models/user.model.js";
+import User from "../../Models/user.model.js";
 import { AppError } from "../../errors/AppError.js";
 import { hashWithSalt } from "../../utils/crypto.util.js";
 import { sendPasswordResetOtp } from "../../utils/email.util.js";

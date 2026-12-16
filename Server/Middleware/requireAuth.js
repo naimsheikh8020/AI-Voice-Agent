@@ -1,4 +1,4 @@
-import User from "../models/user.model.js";
+import User from "../Models/user.model.js";
 import { verifyAccessToken } from "../utils/token.util.js";
 import { ACCESS_COOKIE } from "../utils/cookie.util.js";
 

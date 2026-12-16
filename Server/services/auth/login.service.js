@@ -1,4 +1,4 @@
-import User from "../../models/user.model.js";
+import User from "../../Models/user.model.js";
 import { AppError } from "../../errors/AppError.js";
 import { isValidEmail, checkPassword } from "../../utils/validate.util.js";
 import { issueTokens } from "./register.service.js";
