@@ -9,6 +9,23 @@ const pageSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const knowledgeEntrySchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: "",
+    },
+    content: {
+      type: String,
+      required: true,
+      maxlength: 10000,
+    },
+  },
+  { timestamps: true }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
@@ -30,6 +47,12 @@ const userSchema = new mongoose.Schema(
       type: [pageSchema],
       default: [],
       validate: { validator: (p) => p.length <= 100, message: "Max 100 pages" },
+    },
+
+    knowledgeBase: {
+      type: [knowledgeEntrySchema],
+      default: [],
+      validate: { validator: (k) => k.length <= 200, message: "Max 200 knowledge entries" },
     },
 
     geminiApiKeyEncrypted: { type: String, default: null, select: false },
@@ -63,6 +86,14 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       select: false,
+    },
+    knowledgeBase: {
+      type: [knowledgeEntrySchema],
+      default: [],
+      validate: {
+        validator: (entries) => entries.length <= 200,
+        message: "Maximum 200 knowledge entries allowed.",
+      },
     },
   },
   { timestamps: true, versionKey: false }
