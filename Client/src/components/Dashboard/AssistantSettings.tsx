@@ -54,7 +54,7 @@ const makeRowId = () =>
 // ---------------------------------------------------------------------------
 const DUMMY_USER_ID = "6a01731d076245f4d504b1f6";
 const DUMMY_SCRIPT_SRC =
-  "https://shifraaiclient.onrender.com/assistant.js";
+  "https://naimportfolio-ten.vercel.app/";
 
 export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const queryClient = useQueryClient();
