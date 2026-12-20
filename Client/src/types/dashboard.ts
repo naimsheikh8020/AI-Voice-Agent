@@ -1,6 +1,17 @@
 import type { LucideIcon } from "lucide-react";
 import type { KnowledgePage } from "./auth";
 
+export interface DashboardKnowledgeEntry {
+  _id: string;
+  title: string;
+  content: string;
+  sourceUrl?: string;
+  sourceType?: string;
+  keywords?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface DashboardUser {
   name: string;
   email: string;
@@ -14,6 +25,7 @@ export interface DashboardUser {
   enableVoice: boolean;
   enableNavigation: boolean;
   pages: KnowledgePage[];
+  knowledgeBase?: DashboardKnowledgeEntry[];
 }
 
 export interface DashboardNavigationItem {

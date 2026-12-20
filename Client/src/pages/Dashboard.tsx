@@ -1,4 +1,3 @@
-
 import { useRef, useState } from "react";
 import type { MessageResponse } from "../types/auth";
 import type { DashboardUser, SetupChecklistItem } from "../types/dashboard";
@@ -32,7 +31,6 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
 
   const { data: userData, isLoading, isError } = useCurrentUser();
 
-  // Handle loading and error states before rendering the dashboard.
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-400">
@@ -54,6 +52,9 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
   const user: DashboardUser = {
     ...currentUser,
     pages: Array.isArray(currentUser.pages) ? currentUser.pages : [],
+    knowledgeBase: Array.isArray((currentUser as any).knowledgeBase)
+      ? (currentUser as any).knowledgeBase
+      : [],
   };
 
   const usagePercent =
@@ -66,6 +67,9 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
     0
   );
 
+  const knowledgeCount =
+    user.pages.length + (user.knowledgeBase?.length ?? 0);
+
   const setupItems: SetupChecklistItem[] = [
     {
       label: "Business profile",
@@ -73,7 +77,7 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
     },
     {
       label: "Knowledge pages",
-      complete: user.pages.length > 0,
+      complete: knowledgeCount > 0,
     },
     {
       label: "Assistant configuration",
@@ -149,7 +153,10 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
               enableNavigation={user.enableNavigation}
             />
 
-            <KnowledgeBasePreview pages={user.pages} />
+            <KnowledgeBasePreview
+              pages={user.pages}
+              knowledgeBase={user.knowledgeBase}
+            />
           </section>
         </>
       )}

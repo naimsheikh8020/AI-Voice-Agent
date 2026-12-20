@@ -3,32 +3,56 @@ import { Link } from "react-router-dom";
 import type { DashboardUser } from "../../types/dashboard";
 import Section from "./Section";
 
+
 interface KnowledgeBasePreviewProps {
   pages: DashboardUser["pages"];
+  knowledgeBase?: DashboardUser["knowledgeBase"];
 }
 
 export default function KnowledgeBasePreview({
   pages,
+  knowledgeBase = [],
 }: KnowledgeBasePreviewProps) {
+  const total = pages.length + knowledgeBase.length;
+
   return (
     <Section
       title="Knowledge base"
       description="Website content available to your assistant."
     >
-      {pages.length > 0 ? (
+      {total > 0 ? (
         <div className="space-y-2">
-          {pages.slice(0, 3).map((page) => (
+          {knowledgeBase.slice(0, 3).map((entry) => (
             <div
-              key={page.path}
+              key={entry._id}
               className="flex items-center justify-between rounded-lg border border-white/[0.06] px-3 py-3"
             >
-              <div>
-                <p className="text-xs font-medium">{page.name}</p>
-                <p className="mt-1 text-[11px] text-zinc-600">{page.path}</p>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium">{entry.title}</p>
+                <p className="mt-1 truncate text-[11px] text-zinc-600">
+                  {entry.sourceUrl || entry.sourceType || "manual"}
+                </p>
               </div>
-              <Check size={15} className="text-emerald-400" />
+              <Check size={15} className="shrink-0 text-emerald-400" />
             </div>
           ))}
+
+          {pages
+            .slice(0, Math.max(0, 3 - knowledgeBase.length))
+            .map((page) => (
+              <div
+                key={page.path}
+                className="flex items-center justify-between rounded-lg border border-white/[0.06] px-3 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium">{page.name}</p>
+                  <p className="mt-1 truncate text-[11px] text-zinc-600">
+                    {page.path}
+                  </p>
+                </div>
+                <Check size={15} className="shrink-0 text-emerald-400" />
+              </div>
+            ))}
         </div>
       ) : (
         <p className="py-5 text-center text-xs text-zinc-500">
