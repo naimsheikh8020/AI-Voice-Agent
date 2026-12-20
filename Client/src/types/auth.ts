@@ -37,13 +37,14 @@ export interface User {
   pages: KnowledgePage[];
   geminiStatus: string;
   isSetUpComplete: boolean;
-  totalMessages?: number;
-  requestLimit?: number;
-  plan?: string;
+
+  totalMessages: number;
+  requestLimit: number;
+  plan: string;
+
   knowledgeBase?: any[];
   popupDesign?: PopupDesign;
 }
-
 
 export interface AuthResponse {
   success: boolean;

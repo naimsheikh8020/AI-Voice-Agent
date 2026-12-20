@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { AlertCircle, Check } from "lucide-react";
 import type { DashboardUser } from "../../types/dashboard";
 
 interface AssistantStatusProps {
@@ -7,6 +7,7 @@ interface AssistantStatusProps {
 
 export default function AssistantStatus({ user }: AssistantStatusProps) {
   const active = user.geminiStatus === "active";
+  const ready = user.isSetUpComplete;
 
   return (
     <section className="flex flex-col justify-between gap-6 rounded-xl border border-white/[0.08] bg-[#111114] p-6 sm:flex-row sm:items-center sm:p-7">
@@ -30,13 +31,22 @@ export default function AssistantStatus({ user }: AssistantStatusProps) {
           Your AI assistant for {user.businessName}.
         </p>
       </div>
+
       <div className="flex items-center gap-3 border-t border-white/[0.07] pt-5 sm:border-l sm:border-t-0 sm:pl-7 sm:pt-0">
-        <div className="flex size-11 items-center justify-center rounded-lg bg-emerald-400/10">
-          <Check size={20} className="text-emerald-400" />
+        <div
+          className={`flex size-11 items-center justify-center rounded-lg ${
+            ready ? "bg-emerald-400/10" : "bg-amber-400/10"
+          }`}
+        >
+          {ready ? (
+            <Check size={20} className="text-emerald-400" />
+          ) : (
+            <AlertCircle size={20} className="text-amber-400" />
+          )}
         </div>
         <div>
           <p className="text-xs font-medium text-white">
-            {user.isSetUpComplete ? "Ready to use" : "Setup required"}
+            {ready ? "Ready to use" : "Setup required"}
           </p>
           <p className="mt-1 text-[11px] text-zinc-500">
             Assistant configuration

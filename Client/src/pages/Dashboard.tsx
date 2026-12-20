@@ -134,7 +134,7 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
           />
 
           <section className="grid gap-5 xl:grid-cols-5">
-            <div className="xl:col-span-3">
+            <div className="xl:col-span-3 [&>section]:h-full">
               <UsageSection
                 user={user}
                 usagePercent={usagePercent}
@@ -142,7 +142,7 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
               />
             </div>
 
-            <div className="xl:col-span-2">
+            <div className="xl:col-span-2 [&>section]:h-full">
               <SetupChecklist items={setupItems} />
             </div>
           </section>
