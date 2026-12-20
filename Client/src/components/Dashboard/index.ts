@@ -13,3 +13,4 @@ export { default as StatCard } from "./StatCard";
 export { default as UsageSection } from "./UsageSection";
 export { default as WelcomeSection } from "./WelcomeSection";
 export { default as WorkspaceMetrics } from "./WorkspaceMetrics";
+export { default as KnowledgeBaseEditor } from "./KnowledgeBaseEditor";

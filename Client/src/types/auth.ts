@@ -11,6 +11,14 @@ export interface KnowledgePage {
   path: string;
   keywords: string[];
 }
+export interface KnowledgeEntry {
+  _id: string;
+  title: string;
+  content: string;
+  sourceUrl?: string;
+  sourceType?: string;
+  keywords?: string[];
+}
 
 export interface User {
   _id: string;
@@ -34,6 +42,7 @@ export interface User {
   plan: "free" | "pro";
   requestLimit: number;
   proExpiresAt: string | null;
+  knowledgeBase: KnowledgeEntry[];
 
   isSetUpComplete: boolean;
   pages: KnowledgePage[];

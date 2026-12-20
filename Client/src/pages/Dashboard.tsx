@@ -8,6 +8,7 @@ import {
   AssistantSettings,
   AssistantStatus,
   DashboardLayout,
+  KnowledgeBaseEditor,
   KnowledgeBasePreview,
   SetupChecklist,
   UsageSection,
@@ -106,6 +107,8 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
     >
       {pageTitle === "AI Assistant" ? (
         <AssistantSettings user={currentUser} />
+      ) : pageTitle === "Knowledge Base" ? (
+        <KnowledgeBaseEditor user={currentUser} />
       ) : pageTitle ? (
         <section>
           <h1 className="text-2xl font-semibold tracking-tight text-white">
