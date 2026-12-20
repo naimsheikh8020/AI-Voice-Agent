@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import {
+  Check,
   CheckCircle2,
+  Copy,
   KeyRound,
   Plus,
   Save,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import { assistantApi, type AssistantSettingsInput } from "../../api/assistant.api";
+import {
+  assistantApi,
+  type AssistantPageInput,
+  type AssistantSettingsInput,
+} from "../../api/assistant.api";
 import { getAuthErrorMessage } from "../../lib/authError";
 import { queryKeys } from "../../lib/queryKeys";
 import type { User } from "../../types/auth";
@@ -20,12 +27,11 @@ interface AssistantSettingsProps {
 
 type SettingsForm = Omit<AssistantSettingsInput, "geminiApiKey" | "pages">;
 
-// Matches the backend shape of user.pages
 interface PageRow {
   id: string;
   name: string;
   path: string;
-  keywords: string; // comma-separated in the input, split on submit
+  keywords: string;
 }
 
 const inputClassName =
@@ -42,6 +48,13 @@ const makeRowId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : String(Date.now() + Math.random());
+
+// ---------------------------------------------------------------------------
+// DUMMY embed data — replace these with real values from your API later.
+// ---------------------------------------------------------------------------
+const DUMMY_USER_ID = "6a01731d076245f4d504b1f6";
+const DUMMY_SCRIPT_SRC =
+  "https://shifraaiclient.onrender.com/assistant.js";
 
 export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const queryClient = useQueryClient();
@@ -61,7 +74,6 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const [replaceMode, setReplaceMode] = useState(false);
   const [removeSavedKey, setRemoveSavedKey] = useState(false);
 
-  // Hydrate from what the backend already returned. No hardcoded demo rows.
   const [pages, setPages] = useState<PageRow[]>(() =>
     (user.pages ?? []).map((p) => ({
       id: makeRowId(),
@@ -70,6 +82,8 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
       keywords: Array.isArray(p.keywords) ? p.keywords.join(", ") : "",
     }))
   );
+
+  const [copied, setCopied] = useState(false);
 
   const saveSettings = useMutation({
     mutationFn: assistantApi.save,
@@ -123,8 +137,7 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // Drop completely empty rows, normalize keywords -> string[]
-    const cleanedPages = pages
+    const cleanedPages: AssistantPageInput[] = pages
       .map(({ name, path, keywords }) => ({
         name: name.trim(),
         path: path.trim(),
@@ -157,6 +170,19 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
     (!isConnected || replaceMode || saveSettings.isError) && !removeSavedKey;
 
   const setupIsComplete = user.isSetUpComplete;
+
+  // Embed script (dummy data for now)
+  const embedScript = `<script src="${DUMMY_SCRIPT_SRC}" data-user-id="${DUMMY_USER_ID}"></script>`;
+
+  const handleCopyEmbed = async () => {
+    try {
+      await navigator.clipboard.writeText(embedScript);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy embed code:", error);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -492,6 +518,73 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
             Rows without both a page name and route are ignored on save.
           </p>
         </Section>
+
+        {/* ================= EMBED SCRIPT (only when setup complete) ================= */}
+        {setupIsComplete && (
+          <Section
+            title="Embed your assistant"
+            description="Add this script to your website to activate the assistant."
+          >
+            {/* Instruction box */}
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-5">
+              <p className="text-sm font-semibold text-amber-200">
+                Where to paste this script?
+              </p>
+              <p className="mt-1 text-xs text-amber-200/80">
+                Paste this script before the closing{" "}
+                <code className="rounded bg-black/30 px-1 py-0.5 text-[11px]">
+                  &lt;/body&gt;
+                </code>{" "}
+                tag of your website HTML file.
+              </p>
+
+              <p className="mt-4 text-xs font-medium text-amber-200/80">
+                Example:
+              </p>
+              <pre className="mt-2 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#0B0B0D] p-4 text-[11px] leading-6 text-emerald-300">
+{`<body>
+
+  Your Website Content
+
+  ${embedScript}
+
+</body>`}
+              </pre>
+            </div>
+
+            {/* Embed code */}
+            <div className="mt-5">
+              <p className="mb-2 text-xs font-medium text-zinc-300">
+                Embed Code
+              </p>
+              <div className="relative rounded-xl border border-white/[0.08] bg-[#0B0B0D] p-4 pr-14">
+                <pre className="overflow-x-auto whitespace-pre-wrap break-all text-[12px] leading-6 text-emerald-300">
+                  {embedScript}
+                </pre>
+                <button
+                  type="button"
+                  onClick={handleCopyEmbed}
+                  aria-label="Copy embed code"
+                  className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.08]"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={14} className="text-emerald-400" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+         
+          </Section>
+        )}
 
         {saveSettings.isError && !keyInputEditable && (
           <p role="alert" className="text-sm text-red-400">

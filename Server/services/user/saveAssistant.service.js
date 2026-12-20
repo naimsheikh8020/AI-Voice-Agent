@@ -2,8 +2,21 @@ import User from "../../Models/user.model.js";
 import { AppError } from "../../errors/AppError.js";
 import { encrypt } from "../../utils/encrypt.util.js";
 
-const ALLOWED_TONES  = ["friendly", "professional", "sales"];
+const ALLOWED_TONES = ["friendly", "professional", "sales"];
 const ALLOWED_THEMES = ["light", "dark", "glass", "neon"];
+
+function normalizePages(pages) {
+  if (!Array.isArray(pages)) return pages;
+  return pages
+    .map((p) => ({
+      name: typeof p?.name === "string" ? p.name.trim() : "",
+      path: typeof p?.path === "string" ? p.path.trim() : "",
+      keywords: Array.isArray(p?.keywords)
+        ? p.keywords.map((k) => String(k).trim()).filter(Boolean)
+        : [],
+    }))
+    .filter((p) => p.name && p.path);
+}
 
 export async function saveAssistant(userId, input = {}) {
   const {
@@ -37,19 +50,24 @@ export async function saveAssistant(userId, input = {}) {
     throw new AppError("enableNavigation must be a boolean", 400);
   }
 
-  const user = await User.findById(userId);
+  // ⚠️ geminiApiKeyEncrypted has select:false — must opt in explicitly
+  const user = await User.findById(userId).select("+geminiApiKeyEncrypted");
   if (!user) throw new AppError("User not found", 404);
 
   // ── Update fields (only when sent) ─────────────────────────
-  if (assistantName       !== undefined) user.assistantName       = assistantName.trim();
-  if (businessName        !== undefined) user.businessName        = businessName.trim();
-  if (businessType        !== undefined) user.businessType        = businessType.trim();
-  if (businessDescription !== undefined) user.businessDescription = businessDescription;
-  if (tone                !== undefined) user.tone                = tone;
-  if (theme               !== undefined) user.theme               = theme;
-  if (enableVoice         !== undefined) user.enableVoice         = enableVoice;
-  if (enableNavigation    !== undefined) user.enableNavigation    = enableNavigation;
-  if (pages               !== undefined) user.pages               = pages;
+  if (assistantName !== undefined)
+    user.assistantName = assistantName.trim();
+  if (businessName !== undefined)
+    user.businessName = businessName.trim();
+  if (businessType !== undefined)
+    user.businessType = businessType.trim();
+  if (businessDescription !== undefined)
+    user.businessDescription = businessDescription;
+  if (tone !== undefined) user.tone = tone;
+  if (theme !== undefined) user.theme = theme;
+  if (enableVoice !== undefined) user.enableVoice = enableVoice;
+  if (enableNavigation !== undefined) user.enableNavigation = enableNavigation;
+  if (pages !== undefined) user.pages = normalizePages(pages);
 
   // ── Gemini API key (encrypted) ─────────────────────────────
   if (geminiApiKey !== undefined) {

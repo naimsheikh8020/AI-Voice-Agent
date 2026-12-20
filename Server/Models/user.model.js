@@ -22,6 +22,11 @@ const knowledgeEntrySchema = new mongoose.Schema(
       required: true,
       maxlength: 10000,
     },
+    sourceTitle: { type: String, default: "" },
+    sourceType: { type: String, default: "website" },
+    sourceUrl: { type: String, default: "" },
+    publishedAt: { type: Date, default: null },
+    keywords: { type: [String], default: [] },
   },
   { timestamps: true }
 );
@@ -29,16 +34,46 @@ const knowledgeEntrySchema = new mongoose.Schema(
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      maxlength: 254,
+    },
     passwordHash: { type: String, required: true, select: false },
 
-    assistantName: { type: String, default: "Trivexa AI", trim: true, maxlength: 100 },
-    businessName: { type: String, default: "", trim: true, maxlength: 150 },
-    businessType: { type: String, default: "", trim: true, maxlength: 100 },
+    assistantName: {
+      type: String,
+      default: "Trivexa AI",
+      trim: true,
+      maxlength: 100,
+    },
+    businessName: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 150,
+    },
+    businessType: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 100,
+    },
     businessDescription: { type: String, default: "", maxlength: 2000 },
 
-    tone: { type: String, enum: ["friendly", "professional", "sales"], default: "friendly" },
-    theme: { type: String, enum: ["light", "dark", "glass", "neon"], default: "dark" },
+    tone: {
+      type: String,
+      enum: ["friendly", "professional", "sales"],
+      default: "friendly",
+    },
+    theme: {
+      type: String,
+      enum: ["light", "dark", "glass", "neon"],
+      default: "dark",
+    },
 
     enableVoice: { type: Boolean, default: true },
     enableNavigation: { type: Boolean, default: true },
@@ -46,13 +81,19 @@ const userSchema = new mongoose.Schema(
     pages: {
       type: [pageSchema],
       default: [],
-      validate: { validator: (p) => p.length <= 100, message: "Max 100 pages" },
+      validate: {
+        validator: (p) => p.length <= 100,
+        message: "Max 100 pages",
+      },
     },
 
     knowledgeBase: {
       type: [knowledgeEntrySchema],
       default: [],
-      validate: { validator: (k) => k.length <= 200, message: "Max 200 knowledge entries" },
+      validate: {
+        validator: (entries) => entries.length <= 200,
+        message: "Maximum 200 knowledge entries allowed.",
+      },
     },
 
     geminiApiKeyEncrypted: { type: String, default: null, select: false },
@@ -71,30 +112,10 @@ const userSchema = new mongoose.Schema(
     refreshTokenHash: { type: String, default: null, select: false },
     refreshTokenExpiresAt: { type: Date, default: null, select: false },
     resetPasswordTokenHash: { type: String, default: null, select: false },
-    resetPasswordExpiresAt: { type: Date, default: null, select: false, },
-    resetOtpHash: {
-      type: String,
-      default: null,
-      select: false,
-    },
-    resetOtpExpiresAt: {
-      type: Date,
-      default: null,
-      select: false,
-    },
-    resetOtpAttempts: {
-      type: Number,
-      default: 0,
-      select: false,
-    },
-    knowledgeBase: {
-      type: [knowledgeEntrySchema],
-      default: [],
-      validate: {
-        validator: (entries) => entries.length <= 200,
-        message: "Maximum 200 knowledge entries allowed.",
-      },
-    },
+    resetPasswordExpiresAt: { type: Date, default: null, select: false },
+    resetOtpHash: { type: String, default: null, select: false },
+    resetOtpExpiresAt: { type: Date, default: null, select: false },
+    resetOtpAttempts: { type: Number, default: 0, select: false },
   },
   { timestamps: true, versionKey: false }
 );
