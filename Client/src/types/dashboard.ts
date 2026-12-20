@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { KnowledgePage } from "./auth";
+import type { KnowledgeEntry, PopupDesign } from "../api/assistant.api";
 
 export interface DashboardKnowledgeEntry {
   _id: string;
@@ -25,8 +26,9 @@ export interface DashboardUser {
   enableVoice: boolean;
   enableNavigation: boolean;
   pages: KnowledgePage[];
-  knowledgeBase?: DashboardKnowledgeEntry[];
-}
+  knowledgeBase?: KnowledgeEntry[];
+  popupDesign?: PopupDesign;
+}   // 👈 this closing brace was missing
 
 export interface DashboardNavigationItem {
   name: string;

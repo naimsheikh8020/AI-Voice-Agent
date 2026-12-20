@@ -19,19 +19,6 @@ export interface AssistantSettingsInput {
   pages: AssistantPageInput[];
 }
 
-export interface KnowledgeInput {
-  title: string;
-  content: string;
-  sourceUrl?: string;
-  sourceType?: string;
-  keywords?: string[];
-}
-
-interface SaveAssistantResponse {
-  success: boolean;
-  message: string;
-}
-
 export interface KnowledgeEntry {
   _id: string;
   title: string;
@@ -43,12 +30,6 @@ export interface KnowledgeEntry {
   updatedAt?: string;
 }
 
-interface KnowledgeResponse {
-  success: boolean;
-  message: string;
-  knowledgeBase: KnowledgeEntry[];
-}
-
 export interface ScrapePreview {
   title: string;
   content: string;
@@ -57,10 +38,36 @@ export interface ScrapePreview {
   scraper?: string;
 }
 
+export interface PopupDesign {
+  background: string;
+  text: string;
+  border: string;
+  accent: string;
+  radius: number;
+  greeting: string;
+}
+
+interface SaveAssistantResponse {
+  success: boolean;
+  message: string;
+}
+
+interface KnowledgeResponse {
+  success: boolean;
+  message: string;
+  knowledgeBase: KnowledgeEntry[];
+}
+
 interface PreviewResponse {
   success: boolean;
   message: string;
   preview: ScrapePreview;
+}
+
+interface SavePopupDesignResponse {
+  success: boolean;
+  message: string;
+  popupDesign: PopupDesign;
 }
 
 export const assistantApi = {
@@ -72,10 +79,24 @@ export const assistantApi = {
     return response.data;
   },
 
-  scrapeKnowledge: async (url: string) => {
-    const response = await api.post<KnowledgeResponse>(
-      "/user/knowledge/scrape",
+  previewScrape: async (url: string) => {
+    const response = await api.post<PreviewResponse>(
+      "/user/knowledge/preview",
       { url }
+    );
+    return response.data;
+  },
+
+  saveScrapedKnowledge: async (input: {
+    title: string;
+    content: string;
+    sourceUrl?: string;
+    sourceType?: string;
+    keywords?: string[];
+  }) => {
+    const response = await api.post<KnowledgeResponse>(
+      "/user/knowledge/save",
+      input
     );
     return response.data;
   },
@@ -92,28 +113,6 @@ export const assistantApi = {
     return response.data;
   },
 
-  deleteKnowledge: async (id: string) => {
-    const response = await api.delete<KnowledgeResponse>(
-      `/user/knowledge/${id}`
-    );
-    return response.data;
-  },
-   previewScrape: async (url: string) => {
-    const response = await api.post<PreviewResponse>("/user/knowledge/preview", { url });
-    return response.data;
-  },
-
-  saveScrapedKnowledge: async (input: {
-    title: string;
-    content: string;
-    sourceUrl?: string;
-    sourceType?: string;
-    keywords?: string[];
-  }) => {
-    const response = await api.post<KnowledgeResponse>("/user/knowledge/save", input);
-    return response.data;
-  },
-
   updateKnowledge: async (
     id: string,
     input: {
@@ -124,7 +123,25 @@ export const assistantApi = {
       keywords?: string[];
     }
   ) => {
-    const response = await api.patch<KnowledgeResponse>(`/user/knowledge/${id}`, input);
+    const response = await api.patch<KnowledgeResponse>(
+      `/user/knowledge/${id}`,
+      input
+    );
+    return response.data;
+  },
+
+  deleteKnowledge: async (id: string) => {
+    const response = await api.delete<KnowledgeResponse>(
+      `/user/knowledge/${id}`
+    );
+    return response.data;
+  },
+
+  savePopupDesign: async (input: PopupDesign) => {
+    const response = await api.put<SavePopupDesignResponse>(
+      "/user/popup-design",
+      input
+    );
     return response.data;
   },
 };

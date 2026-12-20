@@ -103,3 +103,54 @@ export async function saveAssistant(userId, input = {}) {
     isSetUpComplete: user.isSetUpComplete,
   };
 }
+
+// ── POPUP DESIGN ─────────────────────────────────────────────
+const HEX = /^#[0-9a-fA-F]{3,8}$/;
+
+export async function savePopupDesign(userId, input = {}) {
+  const { background, text, border, accent, radius, greeting } = input;
+
+  if (background !== undefined && !HEX.test(background))
+    throw new AppError("Invalid background color", 400);
+  if (text !== undefined && !HEX.test(text))
+    throw new AppError("Invalid text color", 400);
+  if (border !== undefined && !HEX.test(border))
+    throw new AppError("Invalid border color", 400);
+  if (accent !== undefined && !HEX.test(accent))
+    throw new AppError("Invalid accent color", 400);
+  if (
+    radius !== undefined &&
+    (typeof radius !== "number" || radius < 0 || radius > 48)
+  )
+    throw new AppError("Radius must be between 0 and 48", 400);
+  if (greeting !== undefined && greeting.length > 500)
+    throw new AppError("Greeting too long", 400);
+
+  const user = await User.findById(userId);
+  if (!user) throw new AppError("User not found", 404);
+
+  const existing = user.popupDesign?.toObject?.() ?? user.popupDesign ?? {};
+
+  user.popupDesign = {
+    ...existing,
+    ...(background !== undefined && { background }),
+    ...(text !== undefined && { text }),
+    ...(border !== undefined && { border }),
+    ...(accent !== undefined && { accent }),
+    ...(radius !== undefined && { radius }),
+    ...(greeting !== undefined && { greeting }),
+  };
+
+  await user.save();
+
+  return {
+    popupDesign: {
+      background: user.popupDesign.background,
+      text: user.popupDesign.text,
+      border: user.popupDesign.border,
+      accent: user.popupDesign.accent,
+      radius: user.popupDesign.radius,
+      greeting: user.popupDesign.greeting,
+    },
+  };
+}

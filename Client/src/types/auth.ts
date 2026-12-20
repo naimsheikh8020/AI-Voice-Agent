@@ -1,3 +1,5 @@
+import type { PopupDesign } from "../api/assistant.api";
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -21,35 +23,27 @@ export interface KnowledgeEntry {
 }
 
 export interface User {
-  _id: string;
+  id: string;
   name: string;
   email: string;
-
   assistantName: string;
   businessName: string;
-  businessType: string;
-  businessDescription: string;
-
-  tone: string;
-  theme: string;
-
+  businessType?: string;
+  businessDescription?: string;
+  tone?: "friendly" | "professional" | "sales";
+  theme?: "light" | "dark" | "glass" | "neon";
   enableVoice: boolean;
   enableNavigation: boolean;
-
-  geminiStatus: string;
-
-  totalMessages: number;
-  plan: "free" | "pro";
-  requestLimit: number;
-  proExpiresAt: string | null;
-  knowledgeBase: KnowledgeEntry[];
-
-  isSetUpComplete: boolean;
   pages: KnowledgePage[];
-
-  createdAt: string;
-  updatedAt: string;
+  geminiStatus: string;
+  isSetUpComplete: boolean;
+  totalMessages?: number;
+  requestLimit?: number;
+  plan?: string;
+  knowledgeBase?: any[];
+  popupDesign?: PopupDesign;
 }
+
 
 export interface AuthResponse {
   success: boolean;
