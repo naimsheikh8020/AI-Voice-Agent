@@ -17,6 +17,7 @@ import {
 } from "../components/Dashboard";
 
 import { useCurrentUser } from "../hooks/auth/useCurrentUser";
+import PopupDesignEditor from "../components/Dashboard/PopupDesignEditor";
 
 interface DashboardProps {
   logout: () => Promise<MessageResponse>;
@@ -107,6 +108,8 @@ export default function Dashboard({ logout, pageTitle }: DashboardProps) {
     >
       {pageTitle === "AI Assistant" ? (
         <AssistantSettings user={currentUser} />
+      ) : pageTitle === "Popup Design" ? (
+        <PopupDesignEditor user={currentUser} />
       ) : pageTitle === "Knowledge Base" ? (
         <KnowledgeBaseEditor user={currentUser} />
       ) : pageTitle ? (

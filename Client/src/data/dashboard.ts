@@ -1,11 +1,14 @@
 import {
   Bot,
-  ChartNoAxesCombined,
   FileText,
   LayoutDashboard,
+  MessageSquareCode,
   Settings,
 } from "lucide-react";
-import type { DashboardNavigationItem, DashboardUser } from "../types/dashboard";
+import type {
+  DashboardNavigationItem,
+  DashboardUser,
+} from "../types/dashboard";
 
 export const dashboardUser: DashboardUser = {
   name: "Naim",
@@ -28,12 +31,12 @@ export const dashboardUser: DashboardUser = {
 
 export const dashboardNavigation: DashboardNavigationItem[] = [
   { name: "Overview", icon: LayoutDashboard, path: "/dashboard", end: true },
-  { name: "AI Assistant ", icon: Bot, path: "/dashboard/assistant" },
-  { name: "Knowledge Base", icon: FileText, path: "/dashboard/knowledge" },
+  { name: "AI Assistant", icon: Bot, path: "/dashboard/assistant" },
   {
-    name: "Analytics",
-    icon: ChartNoAxesCombined,
-    path: "/dashboard/analytics",
+    name: "Popup Design",
+    icon: MessageSquareCode,
+    path: "/dashboard/popup-design",
   },
+  { name: "Knowledge Base", icon: FileText, path: "/dashboard/knowledge" },
   { name: "Settings", icon: Settings, path: "/dashboard/settings" },
 ];

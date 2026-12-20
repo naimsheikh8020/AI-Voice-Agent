@@ -33,12 +33,12 @@ export default function AppRoutes() {
             element={<Dashboard logout={logout} pageTitle="AI Assistant" />}
           />
           <Route
-            path="/dashboard/knowledge"
-            element={<Dashboard logout={logout} pageTitle="Knowledge Base" />}
+            path="/dashboard/popup-design"
+            element={<Dashboard logout={logout} pageTitle="Popup Design" />}
           />
           <Route
-            path="/dashboard/analytics"
-            element={<Dashboard logout={logout} pageTitle="Analytics" />}
+            path="/dashboard/knowledge"
+            element={<Dashboard logout={logout} pageTitle="Knowledge Base" />}
           />
           <Route
             path="/dashboard/settings"
