@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, KeyRound, Save, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  KeyRound,
+  Plus,
+  Save,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
 import { assistantApi, type AssistantSettingsInput } from "../../api/assistant.api";
 import { getAuthErrorMessage } from "../../lib/authError";
 import { queryKeys } from "../../lib/queryKeys";
@@ -13,6 +20,14 @@ interface AssistantSettingsProps {
 
 type SettingsForm = Omit<AssistantSettingsInput, "geminiApiKey" | "pages">;
 
+// Matches the backend shape of user.pages
+interface PageRow {
+  id: string;
+  name: string;
+  path: string;
+  keywords: string; // comma-separated in the input, split on submit
+}
+
 const inputClassName =
   "mt-2 w-full rounded-lg border border-white/[0.09] bg-[#0B0B0D] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-pink-500/60 disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -22,6 +37,11 @@ const statusLabels: Record<string, string> = {
   invalid: "Key needs attention",
   not_configured: "Not connected",
 };
+
+const makeRowId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : String(Date.now() + Math.random());
 
 export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const queryClient = useQueryClient();
@@ -41,6 +61,16 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const [replaceMode, setReplaceMode] = useState(false);
   const [removeSavedKey, setRemoveSavedKey] = useState(false);
 
+  // Hydrate from what the backend already returned. No hardcoded demo rows.
+  const [pages, setPages] = useState<PageRow[]>(() =>
+    (user.pages ?? []).map((p) => ({
+      id: makeRowId(),
+      name: p.name ?? "",
+      path: p.path ?? "",
+      keywords: Array.isArray(p.keywords) ? p.keywords.join(", ") : "",
+    }))
+  );
+
   const saveSettings = useMutation({
     mutationFn: assistantApi.save,
     onSuccess: async () => {
@@ -58,11 +88,8 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
     return () => clearTimeout(t);
   }, [saveSettings.isSuccess]);
 
-  // Any new save error should unlock the field so the user can fix the key.
   useEffect(() => {
-    if (saveSettings.isError) {
-      setReplaceMode(true);
-    }
+    if (saveSettings.isError) setReplaceMode(true);
   }, [saveSettings.isError]);
 
   const updateForm = <K extends keyof SettingsForm>(
@@ -72,14 +99,53 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
     setForm((current) => ({ ...current, [key]: value }));
   };
 
+  const addPage = () => {
+    setPages((current) => [
+      ...current,
+      { id: makeRowId(), name: "", path: "", keywords: "" },
+    ]);
+  };
+
+  const updatePage = (
+    id: string,
+    key: "name" | "path" | "keywords",
+    value: string
+  ) => {
+    setPages((current) =>
+      current.map((p) => (p.id === id ? { ...p, [key]: value } : p))
+    );
+  };
+
+  const removePage = (id: string) => {
+    setPages((current) => current.filter((p) => p.id !== id));
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const settings: AssistantSettingsInput = { ...form };
+
+    // Drop completely empty rows, normalize keywords -> string[]
+    const cleanedPages = pages
+      .map(({ name, path, keywords }) => ({
+        name: name.trim(),
+        path: path.trim(),
+        keywords: keywords
+          .split(",")
+          .map((k) => k.trim())
+          .filter(Boolean),
+      }))
+      .filter((p) => p.name && p.path);
+
+    const settings: AssistantSettingsInput = {
+      ...form,
+      pages: cleanedPages,
+    };
+
     if (removeSavedKey) {
       settings.geminiApiKey = "";
     } else if (geminiApiKey) {
       settings.geminiApiKey = geminiApiKey;
     }
+
     saveSettings.mutate(settings);
   };
 
@@ -87,11 +153,6 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
     statusLabels[user.geminiStatus] ?? "Connection status unavailable";
   const isConnected = user.geminiStatus === "active";
 
-  // Field is editable only when:
-  //   - not connected, OR
-  //   - user clicked "Replace key", OR
-  //   - the last save failed (they need to fix the key)
-  //   AND not armed for removal.
   const keyInputEditable =
     (!isConnected || replaceMode || saveSettings.isError) && !removeSavedKey;
 
@@ -298,8 +359,6 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
             />
           </label>
 
-          {/* Hint when setup is incomplete — the user should know why the
-              save message says setup isn't finished yet. */}
           {!setupIsComplete && user.geminiStatus === "not_configured" && !geminiApiKey && (
             <p className="mt-2 text-xs text-amber-300">
               Add a Gemini API key to complete setup.
@@ -363,6 +422,75 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
               )}
             </div>
           </div>
+        </Section>
+
+        <Section
+          title="Navigation Pages"
+          description="Assistant can redirect users"
+        >
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={addPage}
+              className="mb-4 inline-flex items-center gap-1.5 rounded-lg bg-pink-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-pink-400"
+            >
+              <Plus size={14} />
+              Add
+            </button>
+          </div>
+
+          {pages.length === 0 ? (
+            <p className="py-4 text-center text-xs text-zinc-500">
+              No navigation pages yet. Click Add to create one.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {pages.map((page) => (
+                <div key={page.id} className="grid items-center gap-4 md:grid-cols-3">
+                  <input
+                    type="text"
+                    value={page.name}
+                    onChange={(e) => updatePage(page.id, "name", e.target.value)}
+                    placeholder="Page name (e.g. InterviewPage)"
+                    aria-label="Page name"
+                    className={inputClassName}
+                  />
+                  <input
+                    type="text"
+                    value={page.path}
+                    onChange={(e) => updatePage(page.id, "path", e.target.value)}
+                    placeholder="Route (e.g. /interview)"
+                    aria-label="Page path"
+                    className={inputClassName}
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={page.keywords}
+                      onChange={(e) =>
+                        updatePage(page.id, "keywords", e.target.value)
+                      }
+                      placeholder="Keywords (comma separated)"
+                      aria-label="Keywords"
+                      className={`${inputClassName} flex-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removePage(page.id)}
+                      aria-label="Remove page"
+                      className="rounded-lg p-2.5 text-zinc-500 transition hover:bg-red-400/10 hover:text-red-400"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <p className="mt-4 text-[11px] leading-5 text-zinc-600">
+            Rows without both a page name and route are ignored on save.
+          </p>
         </Section>
 
         {saveSettings.isError && !keyInputEditable && (

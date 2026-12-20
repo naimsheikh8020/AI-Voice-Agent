@@ -1,4 +1,9 @@
 import api from "../lib/axios";
+export interface AssistantPageInput {
+  name: string;
+  path: string;
+  keywords: string[];
+}
 
 export interface AssistantSettingsInput {
   assistantName: string;
@@ -10,6 +15,7 @@ export interface AssistantSettingsInput {
   enableVoice: boolean;
   enableNavigation: boolean;
   geminiApiKey?: string;
+   pages: AssistantPageInput[];  
 }
 
 interface SaveAssistantResponse {
