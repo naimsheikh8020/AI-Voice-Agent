@@ -27,6 +27,7 @@
   var CONFIG_TIMEOUT = 10000;
   var CHAT_TIMEOUT = 30000;
   var MAX_SILENT_RESTARTS = 2;
+  var NAVIGATION_DELAY = 1800;
 
   var LANGUAGES = {
     "en-US": {
@@ -90,7 +91,6 @@
     return Math.min(32, Math.max(8, value));
   }
 
-  // Accepts "bn", "bn-IN", "de_DE" etc. and returns a supported code or null.
   function matchLanguage(value) {
     if (typeof value !== "string" || !value) return null;
     var prefix = value.slice(0, 2).toLowerCase();
@@ -260,6 +260,7 @@
     var activeUtterance = null;
     var speechTimer = null;
     var restartTimer = null;
+    var navigationTimer = null;
     var silentRestarts = 0;
     var interactionId = 0;
     var isDestroyed = false;
@@ -327,16 +328,23 @@
       activeChatController = null;
     }
 
+    function cancelNavigation() {
+      if (navigationTimer) {
+        clearTimeout(navigationTimer);
+        navigationTimer = null;
+      }
+    }
+
     function stopEverything() {
       interactionId++;
       stopRecognition();
       cancelChatRequest();
+      cancelNavigation();
       stopSpeaking();
       setState("idle");
       setStatus("");
     }
 
-    // Wait briefly so the mic does not catch the speaker or a closing session.
     function listenSoon() {
       clearTimeout(restartTimer);
       restartTimer = setTimeout(startListening, 350);
@@ -368,14 +376,12 @@
       return exact[0] || matches[0] || null;
     }
 
-    // The reply's script decides the voice for Bangla and Hindi.
     function replyLanguage(message) {
       if (/[\u0980-\u09FF]/.test(message)) return "bn-BD";
       if (/[\u0900-\u0963\u0971-\u097F]/.test(message)) return "hi-IN";
       return language;
     }
 
-    // Short chunks avoid Chrome cutting off long utterances.
     function splitForSpeech(message) {
       var sentences = message.match(/[^.!?।\n]+[.!?।]*\s*/g) || [message];
       var chunks = [];
@@ -391,8 +397,11 @@
       return chunks;
     }
 
-    function speak(message) {
-      if (!isPopupOpen() || isDestroyed) return;
+    function speak(message, onDone) {
+      if (!isPopupOpen() || isDestroyed) {
+        if (onDone) onDone();
+        return;
+      }
 
       stopRecognition();
       stopSpeaking();
@@ -406,10 +415,10 @@
         voice = findVoice(code);
       }
 
-      // Without a matching voice the text stays on screen.
       if (!("speechSynthesis" in window) || (voices.length && !voice)) {
         setState("idle");
         setStatus(LANGUAGES[code].noVoice);
+        if (onDone) onDone();
         return;
       }
 
@@ -424,7 +433,8 @@
         activeUtterance = null;
         setState("idle");
         setStatus("");
-        listenSoon();
+        if (typeof onDone === "function") onDone();
+        else listenSoon();
       }
 
       function next() {
@@ -446,7 +456,6 @@
 
         window.speechSynthesis.speak(utterance);
 
-        // Safety net: some browsers never fire onend.
         speechTimer = setTimeout(function () {
           window.speechSynthesis.cancel();
           done();
@@ -457,6 +466,26 @@
     }
 
     // ----------------------------------------------
+    // Navigation
+    // ----------------------------------------------
+
+    function handleNavigation(nav) {
+      if (!nav || !nav.path) return;
+      cancelNavigation();
+
+      navigationTimer = setTimeout(function () {
+        navigationTimer = null;
+        var path = String(nav.path);
+
+        if (/^https?:\/\//i.test(path)) {
+          window.open(path, "_blank", "noopener");
+        } else {
+          window.location.href = path;
+        }
+      }, NAVIGATION_DELAY);
+    }
+
+    // ----------------------------------------------
     // Backend chat
     // ----------------------------------------------
 
@@ -464,6 +493,7 @@
       if (!message || !isPopupOpen()) return;
 
       cancelChatRequest();
+      cancelNavigation();
 
       var controller = new AbortController();
       var currentInteraction = interactionId;
@@ -498,6 +528,7 @@
         })
         .then(function (data) {
           if (isStale()) return;
+
           if (
             !isObject(data) ||
             data.success !== true ||
@@ -506,8 +537,19 @@
           ) {
             throw new Error("Invalid AI response.");
           }
+
           appendMessage(data.reply.trim(), "bot");
-          speak(data.reply.trim());
+
+          // 🔑 If the backend detected navigation intent, navigate
+          // AFTER the reply finishes speaking.
+          if (data.navigation && data.navigation.path) {
+            speak(data.reply.trim(), function () {
+              if (currentInteraction !== interactionId) return;
+              handleNavigation(data.navigation);
+            });
+          } else {
+            speak(data.reply.trim());
+          }
         })
         .catch(function (error) {
           if (isStale()) return;
@@ -543,6 +585,7 @@
 
       var session;
       var heard = "";
+      var submitted = false;
       var failed = false;
 
       try {
@@ -563,6 +606,8 @@
       setStatus(text("listening"));
 
       function submit(message) {
+        if (submitted) return;
+        submitted = true;
         silentRestarts = 0;
         setState("processing");
         stopRecognition();
@@ -570,13 +615,14 @@
         sendToBackend(message);
       }
 
+      // 🔑 FIX: start from resultIndex and only submit FINAL text
       session.onresult = function (event) {
         if (recognition !== session || state !== "listening") return;
 
         var finalText = "";
         var interimText = "";
 
-        for (var i = 0; i < event.results.length; i++) {
+        for (var i = event.resultIndex; i < event.results.length; i++) {
           var result = event.results[i];
           if (result.isFinal) finalText += result[0].transcript + " ";
           else interimText += result[0].transcript + " ";
@@ -585,8 +631,9 @@
         heard = (finalText + interimText).replace(/\s+/g, " ").trim();
         if (!heard) return;
 
+        // Only submit when we have a FINAL result and no pending interim.
         if (finalText.trim() && !interimText.trim()) {
-          submit(heard);
+          submit(finalText.trim());
           return;
         }
 
@@ -601,7 +648,6 @@
       session.onerror = function (event) {
         if (recognition !== session) return;
 
-        // "no-speech" and "aborted" are handled by onend.
         if (event.error === "no-speech" || event.error === "aborted") return;
 
         failed = true;
@@ -621,16 +667,13 @@
         setStatus(messages[event.error] || text("retry"));
       };
 
+      // 🔑 FIX: never submit partial text from onend — just retry listening.
       session.onend = function () {
         if (failed || recognition !== session) return;
         recognition = null;
-        if (state !== "listening") return;
 
-        // Mobile browsers may end without a final result.
-        if (heard) {
-          submit(heard);
-          return;
-        }
+        if (state !== "listening") return;
+        if (submitted) return;
 
         setState("idle");
         clearInterimBubble();
@@ -691,15 +734,14 @@
         return;
       }
 
-      // Idle or speaking: stop any audio or pending restart, then listen.
       clearTimeout(restartTimer);
+      cancelNavigation();
       stopSpeaking();
       setState("idle");
       startListening();
     });
 
     function destroyWidget(event) {
-      // Keep the widget if the page is only going into the back/forward cache.
       if (event && event.persisted) {
         stopEverything();
         return;
