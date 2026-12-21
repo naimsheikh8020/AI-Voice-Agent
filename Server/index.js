@@ -23,17 +23,20 @@ app.use((req, res, next) => {
   next();
 });
 
-// Public widget routes — allow any origin
+// 👇 body parser FIRST
+app.use(express.json());
+app.use(cookieParser());
+
+// 👇 then public routes with their own CORS
 app.use("/api/public", cors({ origin: "*" }), publicRoutes);
 
+// 👇 then the rest
 app.use(
   cors({
     origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
     credentials: true,
   })
 );
-app.use(express.json());
-app.use(cookieParser());
 
 app.get("/", (_req, res) => res.send("Hello World!"));
 app.use("/api/auth", authRoutes);
@@ -58,10 +61,7 @@ app.use((err, req, res, next) => {
     message = err instanceof Error ? err.message : String(err);
   }
 
-  return res.status(status).json({
-    success: false,
-    message,
-  });
+  return res.status(status).json({ success: false, message });
 });
 
 const startServer = async () => {
