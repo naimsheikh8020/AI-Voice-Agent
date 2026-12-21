@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 import {
   Check,
   CheckCircle2,
@@ -49,13 +48,6 @@ const makeRowId = () =>
     ? crypto.randomUUID()
     : String(Date.now() + Math.random());
 
-// ---------------------------------------------------------------------------
-// DUMMY embed data — replace these with real values from your API later.
-// ---------------------------------------------------------------------------
-const DUMMY_USER_ID = "6a01731d076245f4d504b1f6";
-const DUMMY_SCRIPT_SRC =
-  "https://naimportfolio-ten.vercel.app/";
-
 export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const queryClient = useQueryClient();
   const successRef = useRef<HTMLParagraphElement>(null);
@@ -63,10 +55,10 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const [form, setForm] = useState<SettingsForm>({
     assistantName: user.assistantName,
     businessName: user.businessName,
-    businessType: user.businessType,
-    businessDescription: user.businessDescription,
-    tone: user.tone as SettingsForm["tone"],
-    theme: user.theme as SettingsForm["theme"],
+    businessType: user.businessType ?? "",
+    businessDescription: user.businessDescription ?? "",
+    tone: (user.tone as SettingsForm["tone"]) ?? "friendly",
+    theme: (user.theme as SettingsForm["theme"]) ?? "dark",
     enableVoice: user.enableVoice,
     enableNavigation: user.enableNavigation,
   });
@@ -169,12 +161,14 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
   const keyInputEditable =
     (!isConnected || replaceMode || saveSettings.isError) && !removeSavedKey;
 
-  const setupIsComplete = user.isSetUpComplete;
+  // Embed script only appears when BOTH are true
+  const canEmbed =
+    user.geminiStatus === "active" && user.isSetUpComplete === true;
 
-  // Embed script (dummy data for now)
-  const embedScript = `<script src="${DUMMY_SCRIPT_SRC}" data-user-id="${DUMMY_USER_ID}"></script>`;
+  const embedScript: string = user.embedScript ?? "";
 
   const handleCopyEmbed = async () => {
+    if (!embedScript) return;
     try {
       await navigator.clipboard.writeText(embedScript);
       setCopied(true);
@@ -385,11 +379,13 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
             />
           </label>
 
-          {!setupIsComplete && user.geminiStatus === "not_configured" && !geminiApiKey && (
-            <p className="mt-2 text-xs text-amber-300">
-              Add a Gemini API key to complete setup.
-            </p>
-          )}
+          {!user.isSetUpComplete &&
+            user.geminiStatus === "not_configured" &&
+            !geminiApiKey && (
+              <p className="mt-2 text-xs text-amber-300">
+                Add a Gemini API key to complete setup.
+              </p>
+            )}
 
           {saveSettings.isError && keyInputEditable && (
             <p role="alert" className="mt-2 text-xs text-red-400">
@@ -472,11 +468,16 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
           ) : (
             <div className="space-y-4">
               {pages.map((page) => (
-                <div key={page.id} className="grid items-center gap-4 md:grid-cols-3">
+                <div
+                  key={page.id}
+                  className="grid items-center gap-4 md:grid-cols-3"
+                >
                   <input
                     type="text"
                     value={page.name}
-                    onChange={(e) => updatePage(page.id, "name", e.target.value)}
+                    onChange={(e) =>
+                      updatePage(page.id, "name", e.target.value)
+                    }
                     placeholder="Page name (e.g. InterviewPage)"
                     aria-label="Page name"
                     className={inputClassName}
@@ -484,7 +485,9 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
                   <input
                     type="text"
                     value={page.path}
-                    onChange={(e) => updatePage(page.id, "path", e.target.value)}
+                    onChange={(e) =>
+                      updatePage(page.id, "path", e.target.value)
+                    }
                     placeholder="Route (e.g. /interview)"
                     aria-label="Page path"
                     className={inputClassName}
@@ -519,13 +522,12 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
           </p>
         </Section>
 
-        {/* ================= EMBED SCRIPT (only when setup complete) ================= */}
-        {setupIsComplete && (
+        {/* ================= EMBED SCRIPT ================= */}
+        {canEmbed && embedScript && (
           <Section
             title="Embed your assistant"
             description="Add this script to your website to activate the assistant."
           >
-            {/* Instruction box */}
             <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-5">
               <p className="text-sm font-semibold text-amber-200">
                 Where to paste this script?
@@ -552,7 +554,6 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
               </pre>
             </div>
 
-            {/* Embed code */}
             <div className="mt-5">
               <p className="mb-2 text-xs font-medium text-zinc-300">
                 Embed Code
@@ -581,8 +582,6 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
                 </button>
               </div>
             </div>
-
-         
           </Section>
         )}
 
@@ -593,7 +592,7 @@ export default function AssistantSettings({ user }: AssistantSettingsProps) {
         )}
         {saveSettings.isSuccess && (
           <p ref={successRef} role="status" className="text-sm text-emerald-400">
-            {setupIsComplete
+            {canEmbed
               ? "Assistant settings saved."
               : "Settings saved. Add a Gemini API key to finish setup."}
           </p>

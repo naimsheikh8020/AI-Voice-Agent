@@ -28,22 +28,22 @@ export interface User {
   email: string;
   assistantName: string;
   businessName: string;
-  businessType?: string;
-  businessDescription?: string;
-  tone?: "friendly" | "professional" | "sales";
-  theme?: "light" | "dark" | "glass" | "neon";
+  businessType: string;         // was businessType?: string
+  businessDescription: string;  // was businessDescription?: string
+  tone: "friendly" | "professional" | "sales";  // was optional
+  theme: "light" | "dark" | "glass" | "neon";   // was optional
   enableVoice: boolean;
   enableNavigation: boolean;
   pages: KnowledgePage[];
   geminiStatus: string;
   isSetUpComplete: boolean;
-
   totalMessages: number;
   requestLimit: number;
   plan: string;
-
   knowledgeBase?: any[];
   popupDesign?: PopupDesign;
+  embedScriptUrl?: string;
+  embedScript?: string;
 }
 
 export interface AuthResponse {

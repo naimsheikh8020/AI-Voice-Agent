@@ -89,10 +89,14 @@ const userSchema = new mongoose.Schema(
       },
     },
 
-    // 👇 NEW
     popupDesign: {
       type: popupDesignSchema,
       default: () => ({}),
+    },
+
+    embedScriptUrl: {
+      type: String,
+      default: "",
     },
 
     geminiApiKeyEncrypted: { type: String, default: null, select: false },

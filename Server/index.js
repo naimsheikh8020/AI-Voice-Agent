@@ -6,9 +6,9 @@ import cors from "cors";
 import connectDB from "./config/ConnectDB.js";
 import authRoutes from "./Routes/auth.route.js";
 import userRoutes from "./Routes/user.routes.js";
+import publicRoutes from "./Routes/public.routes.js";
 
 import { AppError } from "./errors/AppError.js";
-
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,16 +17,21 @@ app.use((req, res, next) => {
   const startedAt = Date.now();
   res.on("finish", () => {
     console.log(
-      `${res.statusCode} ${req.method} ${req.path} ${Date.now() - startedAt}ms`,
+      `${res.statusCode} ${req.method} ${req.path} ${Date.now() - startedAt}ms`
     );
   });
   next();
 });
 
-app.use(cors({
-  origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
-  credentials: true,
-}));
+// Public widget routes — allow any origin
+app.use("/api/public", cors({ origin: "*" }), publicRoutes);
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -40,9 +45,10 @@ app.use((err, req, res, next) => {
 
   if (res.headersSent) return next(err);
 
-  const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600
-    ? err.status
-    : 500;
+  const status =
+    Number.isInteger(err.status) && err.status >= 400 && err.status < 600
+      ? err.status
+      : 500;
   let message;
   if (err instanceof AppError) {
     message = err.message;

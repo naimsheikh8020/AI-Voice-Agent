@@ -28,6 +28,8 @@ export interface DashboardUser {
   pages: KnowledgePage[];
   knowledgeBase?: KnowledgeEntry[];
   popupDesign?: PopupDesign;
+  embedScriptUrl?: string;
+  embedScript?: string;
 }   // 👈 this closing brace was missing
 
 export interface DashboardNavigationItem {

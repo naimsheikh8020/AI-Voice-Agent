@@ -1,9 +1,15 @@
 import User from "../../Models/user.model.js";
 import { AppError } from "../../errors/AppError.js";
 import { encrypt } from "../../utils/encrypt.util.js";
+import { verifyGeminiKey } from "../../utils/gemini.util.js";
+import {
+  buildEmbedScript,
+  buildEmbedScriptUrl,
+} from "../../utils/embed.util.js";
 
 const ALLOWED_TONES = ["friendly", "professional", "sales"];
 const ALLOWED_THEMES = ["light", "dark", "glass", "neon"];
+const HEX = /^#[0-9a-fA-F]{3,8}$/;
 
 function normalizePages(pages) {
   if (!Array.isArray(pages)) return pages;
@@ -55,12 +61,9 @@ export async function saveAssistant(userId, input = {}) {
   if (!user) throw new AppError("User not found", 404);
 
   // ── Update fields (only when sent) ─────────────────────────
-  if (assistantName !== undefined)
-    user.assistantName = assistantName.trim();
-  if (businessName !== undefined)
-    user.businessName = businessName.trim();
-  if (businessType !== undefined)
-    user.businessType = businessType.trim();
+  if (assistantName !== undefined) user.assistantName = assistantName.trim();
+  if (businessName !== undefined) user.businessName = businessName.trim();
+  if (businessType !== undefined) user.businessType = businessType.trim();
   if (businessDescription !== undefined)
     user.businessDescription = businessDescription;
   if (tone !== undefined) user.tone = tone;
@@ -69,23 +72,28 @@ export async function saveAssistant(userId, input = {}) {
   if (enableNavigation !== undefined) user.enableNavigation = enableNavigation;
   if (pages !== undefined) user.pages = normalizePages(pages);
 
-  // ── Gemini API key (encrypted) ─────────────────────────────
+  // ── Gemini API key (verify + encrypt) ──────────────────────
   if (geminiApiKey !== undefined) {
     if (geminiApiKey === "") {
       user.geminiApiKeyEncrypted = null;
       user.geminiStatus = "not_configured";
     } else {
+      const check = await verifyGeminiKey(geminiApiKey);
+      if (!check.valid) {
+        throw new AppError(
+          "Invalid Gemini API key. Please check and try again.",
+          400
+        );
+      }
       user.geminiApiKeyEncrypted = encrypt(geminiApiKey);
       user.geminiStatus = "active";
     }
   }
 
-  // ── Setup is complete only when a Gemini key is stored ─────
   user.isSetUpComplete = Boolean(user.geminiApiKeyEncrypted);
 
   await user.save();
 
-  // ── Return sanitized user (never the encrypted key) ────────
   return {
     id: user._id,
     name: user.name,
@@ -99,14 +107,20 @@ export async function saveAssistant(userId, input = {}) {
     enableVoice: user.enableVoice,
     enableNavigation: user.enableNavigation,
     pages: user.pages,
+    knowledgeBase: user.knowledgeBase,
+    popupDesign: user.popupDesign,
     geminiStatus: user.geminiStatus,
     isSetUpComplete: user.isSetUpComplete,
+    totalMessages: user.totalMessages,
+    requestLimit: user.requestLimit,
+    plan: user.plan,
+
+    embedScriptUrl: buildEmbedScriptUrl(),
+    embedScript: buildEmbedScript(user),
   };
 }
 
 // ── POPUP DESIGN ─────────────────────────────────────────────
-const HEX = /^#[0-9a-fA-F]{3,8}$/;
-
 export async function savePopupDesign(userId, input = {}) {
   const { background, text, border, accent, radius, greeting } = input;
 
